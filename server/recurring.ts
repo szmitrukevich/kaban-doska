@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { addDays, moscowDate } from '../contracts/calendar.ts';
 import type { RecurringRule, RecurringRuleDraft } from '../contracts/recurring.ts';
-import { apiError, resolveAssignments } from './api-data.ts';
-import type { AssignmentFields } from './api-data.ts';
+import { apiError } from './api-data.ts';
+import type { AssigneeDirectory, AssignmentFields } from './api-data.ts';
 import type { PlannerStore, StoredRule } from './db.ts';
 import { nextScheduleDate } from './schedule.ts';
 import { objectSchema, ruleFields } from './schemas.ts';
@@ -21,7 +21,7 @@ function presentRule(rule: StoredRule, tomorrow: string): RecurringRule {
   };
 }
 
-export function registerRecurringRoutes(app: FastifyInstance, store: PlannerStore, now: () => Date) {
+export function registerRecurringRoutes(app: FastifyInstance, store: PlannerStore, now: () => Date, assignees: AssigneeDirectory) {
   const tomorrow = () => addDays(moscowDate(now()), 1);
 
   app.get('/api/recurring-rules', () => {
@@ -37,7 +37,7 @@ export function registerRecurringRoutes(app: FastifyInstance, store: PlannerStor
       priority, schedule,
       id: randomUUID(), active: true, startsOn: tomorrow(),
       title: title.trim(), description: description.trim(),
-      ...resolveAssignments(store, body),
+      ...assignees.resolve(body),
       subtasks: subtasks.map((item) => item.trim()),
     };
     store.rules.insert(rule);
@@ -60,7 +60,7 @@ export function registerRecurringRoutes(app: FastifyInstance, store: PlannerStor
       priority: priority ?? current.priority,
       schedule: schedule ?? current.schedule,
       active: active ?? current.active,
-      ...resolveAssignments(store, body, current.assignees),
+      ...assignees.resolve(body, current.assignees),
       subtasks: subtasks?.map((item) => item.trim()) ?? current.subtasks,
     };
     store.rules.replace(rule);

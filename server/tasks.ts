@@ -2,16 +2,16 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { boards } from '../contracts/task.ts';
 import type { Board, TaskCreateDraft, TaskDraft } from '../contracts/task.ts';
-import { apiError, listAssignees, normalizeSubtasks, resolveAssignments, validateDate } from './api-data.ts';
-import type { AssignmentFields } from './api-data.ts';
+import { apiError, normalizeSubtasks, validateDate } from './api-data.ts';
+import type { AssigneeDirectory, AssignmentFields } from './api-data.ts';
 import type { PlannerStore } from './db.ts';
 import { completedField, objectSchema, taskCreateFields, taskFields } from './schemas.ts';
 
 type IdParams = { id: string };
 type NewTask = Partial<TaskCreateDraft> & Pick<TaskCreateDraft, 'title' | 'priority'> & AssignmentFields;
 
-export function registerTaskRoutes(app: FastifyInstance, store: PlannerStore) {
-  app.get('/api/assignees', () => listAssignees(store));
+export function registerTaskRoutes(app: FastifyInstance, store: PlannerStore, assignees: AssigneeDirectory) {
+  app.get('/api/assignees', () => assignees.list());
 
   app.get<{ Params: { board: Board } }>('/api/boards/:board/tasks', {
     schema: { params: objectSchema({ board: { type: 'string', enum: boards } }) },
@@ -25,7 +25,7 @@ export function registerTaskRoutes(app: FastifyInstance, store: PlannerStore) {
       title: title.trim(), description: description.trim(), priority, status: 'new' as const,
       board: 'current' as const,
       id: randomUUID(),
-      ...resolveAssignments(store, body),
+      ...assignees.resolve(body),
       subtasks: normalizeSubtasks(subtasks),
       dueDate: dueDate === null ? null : validateDate(dueDate),
     };
@@ -46,7 +46,7 @@ export function registerTaskRoutes(app: FastifyInstance, store: PlannerStore) {
       description: description?.trim() ?? current.description,
       priority: priority ?? current.priority,
       status: status ?? current.status,
-      ...resolveAssignments(store, body, current.assignees),
+      ...assignees.resolve(body, current.assignees),
       subtasks: subtasks === undefined ? current.subtasks : normalizeSubtasks(subtasks),
       dueDate: typeof dueDate === 'string' ? validateDate(dueDate) : dueDate === null ? null : current.dueDate,
     };

@@ -125,5 +125,5 @@ test('Telegram settings require a token and a private chat ID together', () => {
   }), /TELEGRAM_CHAT_ID/);
   assert.deepEqual(readTelegramSettings({
     TELEGRAM_BOT_TOKEN: settings.token, TELEGRAM_CHAT_ID: settings.chatId,
-  }), settings);
+  }), { token: settings.token, members: [{ chatId: settings.chatId, assigneeId: localAssignee.id }] });
 });

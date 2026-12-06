@@ -1,4 +1,6 @@
-export type TelegramSettings = { token: string; chatId: string };
+export type TelegramMember = { chatId: string; assigneeId: string };
+export type TelegramSettings = { token: string; members: readonly TelegramMember[] };
+export type TelegramRecipient = { token: string; chatId: string };
 export const telegramTextLimit = 4096;
 const defaultRetrySeconds = 300;
 
@@ -13,19 +15,28 @@ export class TelegramDeliveryError extends Error {
 
 export function readTelegramSettings(env: NodeJS.ProcessEnv): TelegramSettings | undefined {
   const token = env.TELEGRAM_BOT_TOKEN?.trim();
-  const chatId = env.TELEGRAM_CHAT_ID?.trim();
-  if (!token && !chatId) return undefined;
+  const legacyChatId = env.TELEGRAM_CHAT_ID?.trim();
+  const list = env.TELEGRAM_CHAT_IDS?.trim();
+  if (!token && !legacyChatId && !list) return undefined;
   if (!token || !/^\d+:[\w-]+$/.test(token)) {
     throw new Error('Укажите действительный TELEGRAM_BOT_TOKEN.');
   }
-  if (!chatId || !/^[1-9]\d*$/.test(chatId) || !Number.isSafeInteger(Number(chatId))) {
-    throw new Error('Укажите числовой TELEGRAM_CHAT_ID личного чата с ботом.');
+  const chatIds = list ? list.split(',').map((id) => id.trim()) : legacyChatId ? [legacyChatId] : [];
+  if (!chatIds.length || chatIds.some((id) => !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id)))) {
+    throw new Error('Укажите ID личных чатов через запятую в TELEGRAM_CHAT_IDS или один ID в TELEGRAM_CHAT_ID.');
   }
-  return { token, chatId };
+  if (new Set(chatIds).size !== chatIds.length) throw new Error('ID в TELEGRAM_CHAT_IDS должны быть уникальными.');
+  if (legacyChatId && !chatIds.includes(legacyChatId)) {
+    throw new Error('Прежний TELEGRAM_CHAT_ID должен входить в TELEGRAM_CHAT_IDS.');
+  }
+  const members = chatIds.map((chatId) => ({
+    chatId, assigneeId: chatId === legacyChatId ? 'local-user' : `telegram:${chatId}`,
+  }));
+  return { token, members };
 }
 
 export async function sendTelegramMessage(
-  { token, chatId }: TelegramSettings, text: string, request = fetch,
+  { token, chatId }: TelegramRecipient, text: string, request = fetch,
 ) {
   const response = await request(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',

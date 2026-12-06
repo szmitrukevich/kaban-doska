@@ -5,7 +5,7 @@ import type { Board, Task } from '../contracts/task.ts';
 import { localAssignee } from './api-data.ts';
 import type { PlannerStore } from './db.ts';
 import { sendTelegramMessage, TelegramDeliveryError, telegramTextLimit } from './telegram.ts';
-import type { TelegramSettings } from './telegram.ts';
+import type { TelegramRecipient, TelegramSettings } from './telegram.ts';
 
 function displayDate(date: string) {
   return date.split('-').reverse().join('.');
@@ -49,11 +49,11 @@ function formatSection({ title, items, footer }: DigestSection, maxLength = Infi
   return lines.join('\n');
 }
 
-function buildDigest(store: PlannerStore, date: string) {
+function buildDigest(store: PlannerStore, date: string, assigneeId: string) {
   const tasks: Record<Board, Task[]> = { current: [], recurring: [] };
   for (const task of store.tasks.list()) {
     if ((task.status !== 'new' && task.status !== 'in-progress') || (task.dueDate && task.dueDate > date)
-      || !task.assignees.some(({ id }) => id === localAssignee.id)) {
+      || !task.assignees.some(({ id }) => id === assigneeId)) {
       continue;
     }
     tasks[task.board].push(task);
@@ -83,9 +83,10 @@ function buildDigest(store: PlannerStore, date: string) {
 }
 
 export async function sendDailyDigest(
-  store: PlannerStore, settings: TelegramSettings, date: string, request = fetch, signal?: AbortSignal,
+  store: PlannerStore, settings: TelegramRecipient & { assigneeId?: string }, date: string,
+  request = fetch, signal?: AbortSignal,
 ) {
-  const text = buildDigest(store, date);
+  const text = buildDigest(store, date, settings.assigneeId ?? localAssignee.id);
   if (!store.claimDigestAttempt(settings.chatId, date)) return;
   try {
     await sendTelegramMessage(settings, text, request);
@@ -99,4 +100,13 @@ export async function sendDailyDigest(
     });
     if (!signal?.aborted) await sendTelegramMessage(settings, text, request);
   }
+}
+
+export async function sendDailyDigests(
+  store: PlannerStore, { token, members }: TelegramSettings, date: string,
+  onError: (error: unknown, chatId: string) => void, request = fetch, signal?: AbortSignal,
+) {
+  await Promise.all(members.map(({ chatId, assigneeId }) =>
+    sendDailyDigest(store, { token, chatId, assigneeId }, date, request, signal)
+      .catch((error) => onError(error, chatId))));
 }

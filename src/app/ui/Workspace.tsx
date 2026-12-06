@@ -1,8 +1,10 @@
 import { Columns3, Database, Repeat2, Wallet } from 'lucide-react';
 import { Tabs } from 'radix-ui';
+import { useEffect } from 'react';
 import { ExpensesPage } from '@/pages/expenses';
 import { KanbanPage } from '@/pages/kanban';
 import { RecurringPage } from '@/pages/recurring';
+import { getTelegramWebApp } from '@/shared/lib/telegram-web-app';
 import styles from '../workspace.module.css';
 
 const sections = [
@@ -12,6 +14,10 @@ const sections = [
 ] as const;
 
 export function Workspace() {
+  useEffect(() => {
+    getTelegramWebApp()?.ready();
+  }, []);
+
   return (
     <Tabs.Root defaultValue="kanban">
       <header className={styles.header}>

@@ -59,6 +59,9 @@ export function openPlannerStore(path: string) {
       scheduled_date TEXT NOT NULL,
       PRIMARY KEY (chat_id, scheduled_date)
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS telegram_member_names (
+      chat_id TEXT PRIMARY KEY, name TEXT NOT NULL
+    ) STRICT;
   `);
 
   const tasks = recordStore<StoredTask>(db, 'tasks', decodeTaskRecord);
@@ -72,6 +75,16 @@ export function openPlannerStore(path: string) {
     INSERT INTO telegram_digest_attempts (chat_id, scheduled_date) VALUES (?, ?)
     ON CONFLICT (chat_id, scheduled_date) DO NOTHING
   `);
+  const findMemberName = db.prepare('SELECT name FROM telegram_member_names WHERE chat_id = ?');
+  const saveMemberName = db.prepare(`
+    INSERT INTO telegram_member_names (chat_id, name) VALUES (?, ?)
+    ON CONFLICT (chat_id) DO UPDATE SET name = excluded.name
+  `);
+
+  function telegramName(chatId: string) {
+    const row = findMemberName.get(chatId);
+    return row ? String(row.name) : undefined;
+  }
 
   function generateTask(ruleId: string, date: string, task: StoredTask) {
     db.exec('BEGIN IMMEDIATE');
@@ -88,6 +101,10 @@ export function openPlannerStore(path: string) {
 
   return {
     tasks, expenses, rules, generateTask,
+    telegramName,
+    rememberTelegramName(chatId: string, name: string) {
+      if (telegramName(chatId) !== name) saveMemberName.run(chatId, name);
+    },
     claimDigestAttempt: (chatId: string, date: string) => Boolean(markDigestAttempt.run(chatId, date).changes),
     close: () => db.close(),
   };

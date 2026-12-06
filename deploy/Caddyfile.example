@@ -1,0 +1,10 @@
+szkanban.duckdns.org {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:4174
+	}
+
+	handle {
+		root * /srv/kaban-doska/dist
+		file_server
+	}
+}

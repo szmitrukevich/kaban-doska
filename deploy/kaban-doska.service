@@ -1,0 +1,21 @@
+[Unit]
+Description=Kaban Doska API and Telegram scheduler
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=planner
+Group=planner
+WorkingDirectory=/srv/kaban-doska
+Environment=NODE_ENV=production
+Environment=PLANNER_DB_PATH=/var/lib/kaban-doska/planner.sqlite
+EnvironmentFile=/etc/kaban-doska.env
+StateDirectory=kaban-doska
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/node server/index.ts
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
