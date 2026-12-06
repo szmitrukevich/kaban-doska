@@ -1,0 +1,57 @@
+.card {
+  display: block;
+  width: 100%;
+  min-height: 4.55rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+  box-shadow: 0 1px 2px #172a2209;
+  text-align: start;
+  cursor: grab;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.card:hover { border-color: #a4b9b0; }
+.card:active { cursor: grabbing; }
+.dragging { opacity: 0.45; }
+.preview { box-shadow: 0 8px 26px #172a2226; }
+.overdueCard { border-color: #df9c9f; background: #fff2f2; }
+.overdueCard:hover { border-color: #b95b60; }
+
+.title,
+.description { display: block; overflow-wrap: anywhere; }
+
+.title { font-size: 0.9375rem; font-weight: 670; line-height: 1.35; }
+
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.42;
+}
+
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.metadata > span { display: inline-flex; align-items: center; gap: 0.25rem; }
+.overdue { color: var(--danger); font-weight: 650; }
+.priority,
+.status { font-weight: 650; }
+
+@media (max-width: 720px) {
+  .card { min-height: 3.15rem; }
+}

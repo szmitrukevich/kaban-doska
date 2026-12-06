@@ -1,0 +1,114 @@
+.width {
+  width: min(100% - 3.5rem, 72rem);
+  margin-inline: auto;
+}
+
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.headerInner {
+  composes: width;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+}
+
+.brand,
+.storage {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.brand {
+  font-size: 1.18rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 2.45rem;
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.tab:hover { color: var(--ink); }
+
+.tab[data-state='active'] {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px #172a2210;
+}
+
+.storage {
+  justify-self: end;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.main { composes: width; padding-block: 3rem 4rem; }
+.panel:focus-visible { outline-offset: 0.7rem; }
+
+@media (max-width: 720px) {
+  .width { width: min(100% - 2rem, 72rem); }
+
+  .headerInner {
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+    padding-block: 0.8rem;
+  }
+
+  .tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  .tab {
+    flex: 1 1 auto;
+    min-width: max-content;
+    padding-inline: 0.5rem;
+    line-height: 1.15;
+  }
+
+  .tab:last-child { min-width: 0; }
+  .storage { grid-column: 2; grid-row: 1; }
+  .main { padding-block: 1.75rem 3rem; }
+}
+
+@media (max-width: 440px) {
+  .tab svg { display: none; }
+  .tab { padding-inline: 0.25rem; font-size: 0.8125rem; }
+}

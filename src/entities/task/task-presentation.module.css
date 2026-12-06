@@ -1,0 +1,8 @@
+.blocker { color: #a62e37; }
+.critical { color: #c9372c; }
+.major { color: #934a00; }
+
+.newStatus { color: var(--muted); }
+.minor,
+.inProgress { color: #235db8; }
+.doneStatus { color: var(--accent); }

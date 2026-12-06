@@ -1,0 +1,103 @@
+.overlay {
+  position: fixed;
+  z-index: var(--dialog-overlay-layer, 3);
+  inset: 0;
+  background: #172a225c;
+}
+
+.dialog {
+  position: fixed;
+  z-index: var(--dialog-layer, 4);
+  top: 50%;
+  left: 50%;
+  width: min(100% - 2rem, var(--dialog-max-width, 29rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  box-shadow: 0 16px 70px #172a2230;
+}
+
+.alertOverlay { --dialog-overlay-layer: 5; }
+.alertDialog { --dialog-layer: 6; --dialog-max-width: 25rem; }
+
+.header,
+.footer,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.header { justify-content: space-between; margin-bottom: 1.15rem; }
+.title { font-size: 1.25rem; letter-spacing: -0.02em; }
+.description { margin-block: 0.6rem 1.25rem; color: var(--muted); overflow-wrap: anywhere; }
+.fields { display: grid; gap: 0.9rem; }
+.footer { flex-wrap: wrap; margin-top: 1.25rem; }
+.actions { justify-content: flex-end; margin-inline-start: auto; }
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field :is(input, textarea, [role='combobox']):where(:not([type='checkbox'])) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-block: 0.6rem;
+  padding-inline-start: 0.75rem;
+  border: 1px solid #cbd6d1;
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.field :is(input, textarea):where(:not([type='checkbox'])) { padding-inline-end: 0.75rem; }
+.field :is(input, textarea)::placeholder { color: #64746e; }
+.field textarea { min-height: 5.5rem; resize: vertical; }
+
+.field [aria-invalid='true'] { border-color: var(--danger); }
+.field [aria-invalid='true']:focus-visible { outline-color: var(--danger); }
+
+.fieldError {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-self: start;
+  gap: 0.45rem;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #edc3c6;
+  border-radius: 0.55rem;
+  background: #fff2f2;
+  color: var(--danger);
+  box-shadow: 0 2px 6px #8d242c12;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.fieldError::before {
+  position: absolute;
+  inset-block-start: -0.3rem;
+  inset-inline-start: 0.85rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  transform: rotate(45deg);
+  border-block-start: 1px solid #edc3c6;
+  border-inline-start: 1px solid #edc3c6;
+  background: inherit;
+  content: '';
+}
